@@ -1798,6 +1798,9 @@ static int parse_cgroup_root_flags(char *data, unsigned int *root_flags)
 		} else if(!strcmp(token, "memory_localevents")) {
 			*root_flags |= CGRP_ROOT_MEMORY_LOCAL_EVENTS;
 			continue;
+		} else if (!strcmp(token, "memory_recursiveprot")) {
+			*root_flags |= CGRP_ROOT_MEMORY_RECURSIVEPROT;
+			continue;
 		}
 
 		pr_err("cgroup2: unknown option \"%s\"\n", token);
@@ -1819,6 +1822,11 @@ static void apply_cgroup_root_flags(unsigned int root_flags)
 			cgrp_dfl_root.flags |= CGRP_ROOT_MEMORY_LOCAL_EVENTS;
 		else
 			cgrp_dfl_root.flags &= ~CGRP_ROOT_MEMORY_LOCAL_EVENTS;
+
+		if (root_flags & CGRP_ROOT_MEMORY_RECURSIVEPROT)
+			cgrp_dfl_root.flags |= CGRP_ROOT_MEMORY_RECURSIVEPROT;
+		else
+			cgrp_dfl_root.flags &= ~CGRP_ROOT_MEMORY_RECURSIVEPROT;
 	}
 }
 
@@ -1828,6 +1836,8 @@ static int cgroup_show_options(struct seq_file *seq, struct kernfs_root *kf_root
 		seq_puts(seq, ",nsdelegate");
 	if (cgrp_dfl_root.flags & CGRP_ROOT_MEMORY_LOCAL_EVENTS)
 		seq_puts(seq, ",memory_localevents");
+	if (cgrp_dfl_root.flags & CGRP_ROOT_MEMORY_RECURSIVEPROT)
+		seq_puts(seq, ",memory_recursiveprot");
 	return 0;
 }
 
